@@ -1,16 +1,24 @@
 import time
-import random
 
-def medir_latencia():
-    # Simulamos una latencia real (en segundos)
-    return random.uniform(0.1, 2.0)
+def agent_a_request():
+    """ Agent A sends request and records start time """
+    print("Agent A: Requesting data.")
+    return time.time()
 
-# Ejemplo de uso
-latencia_actual = medir_latencia()
-print(f"Latencia medida: {latencia_actual:.3f} segundos")
+def agent_b_respond():
+    """ Agent B processes and responds after delay """
+    time.sleep(0.5)  # Simulated network delay
+    return time.time()
 
-if latencia_actual < 0.3:
-    print("La red está rápida → ejecutar el pago")
+# Execution flow
+request_time = agent_a_request()
+response_time = agent_b_respond()
+latency_ms = (response_time - request_time) * 1000
+
+print(f"Latency: {latency_ms:.0f} milliseconds")
+
+# Decision engine
+if latency_ms < 300:
+    print("✅ Latency within threshold — execute x402 payment.")
 else:
-    print("La red está lenta → esperar y no pagar todavía")
-  Primer heartbeat para medir latencia
+    print("⚠️ Latency exceeded — payment deferred, service IOU issued.")
