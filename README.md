@@ -61,3 +61,4 @@ for attempt in range(1, 8):  # 7 intentos para ver cómo evoluciona el streak
 print("\n=== Simulación finalizada ===")
 print(f"Security level alcanzado: {current_security_level}")
 print(f"Módulos de seguridad activos: {security_modules}")
+Added autonomous security upgrade logic for repeated risk
