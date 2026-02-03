@@ -1,0 +1,89 @@
+import time
+import random
+import json
+import os
+
+# Archivo para guardar estado
+STATE_FILE = "agent_state.json"
+
+# Cargar estado si existe
+def load_state():
+    if os.path.exists(STATE_FILE):
+        with open(STATE_FILE, "r") as f:
+            return json.load(f)
+    return {
+        "high_latency_streak": 0,
+        "current_security_level": 1,
+        "security_modules": []
+    }
+
+# Guardar estado
+def save_state(state):
+    with open(STATE_FILE, "w") as f:
+        json.dump(state, f, indent=4)
+
+state = load_state()
+high_latency_streak = state["high_latency_streak"]
+current_security_level = state["current_security_level"]
+security_modules = state["security_modules"]
+
+SECURITY_UPGRADE_TRIGGER = 3
+
+def agent_request():
+    """Client Agent initiates a service request and records start timestamp."""
+    print("Client Agent: Initiating service request...")
+    return time.time()
+
+def agent_respond():
+    """Service Agent processes request and responds after simulated delay."""
+    simulated_delay = random.uniform(0.05, 1.5)
+    time.sleep(simulated_delay)
+    print("Service Agent: Response delivered.")
+    return time.time()
+
+print("=== Iniciando simulación de interacciones agent-to-agent ===")
+
+for attempt in range(1, 8):
+    print(f"\n[Interacción {attempt}]")
+    
+    start_time = agent_request()
+    end_time = agent_respond()
+    
+    latency_ms = (end_time - start_time) * 1000
+    print(f"Measured round-trip latency: {latency_ms:.0f} ms")
+    
+    threshold_ms = 300  # Se puede bajar con upgrades
+    
+    if latency_ms < threshold_ms:
+        print("✅ Latency safe — immediate x402 payment executed.")
+        high_latency_streak = 0
+    else:
+        iou_amount_usd = 0.05
+        print(f"⚠️ Latency exceeded — x402 payment deferred.")
+        print(f"   Service delivered. IOU issued for {iou_amount_usd} USD.")
+        print("   Settlement pending until latency < threshold.")
+        
+        high_latency_streak += 1
+        print(f"Consecutive high-latency incidents: {high_latency_streak}/{SECURITY_UPGRADE_TRIGGER}")
+        
+        if high_latency_streak >= SECURITY_UPGRADE_TRIGGER:
+            print("🚨 Elevated risk detected — autonomously acquiring additional security layer.")
+            current_security_level += 1
+            new_module = f"Security Layer {current_security_level} (enhanced encryption & anomaly detection)"
+            security_modules.append(new_module)
+            print(f"   Activated: {new_module}")
+            print(f"   Current security level: {current_security_level}")
+            print(f"   Active modules: {', '.join(security_modules)}")
+            high_latency_streak = 0
+
+    # Guardar estado después de cada interacción
+    state["high_latency_streak"] = high_latency_streak
+    state["current_security_level"] = current_security_level
+    state["security_modules"] = security_modules
+    save_state(state)
+
+    time.sleep(1.2)
+
+print("\n=== Simulación finalizada ===")
+print(f"Security level alcanzado: {current_security_level}")
+print(f"Módulos de seguridad activos: {security_modules}")
